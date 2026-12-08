@@ -12,24 +12,25 @@
 /* VOICE everyday and practical: owners of all ages, many over 60, on phones and tablets
    IDEA a clear order slip from the Chumbera owners' office: one calm column, big type, big targets
    PICTURE the form itself, with a live running total that stays in view at the bottom
-   COLOUR whitewashed white ground, prickly-pear (chumbera) green header and actions, terracotta for prices and warnings
+   COLOUR whitewashed white ground, Andalusian azulejo blue header and actions, terracotta for prices and warnings
    TYPE Figtree 800 for titles, Figtree 400-600 at 18px for everything else
    LAYOUT one 720px column of numbered sections; sticky total bar; stacks naturally on a phone */
 :root{color-scheme:light dark;
---bg:light-dark(#f6f7f3,#0e1611);--card:light-dark(#ffffff,#16211a);--ink:light-dark(#18211b,#eef3ee);
---mute:light-dark(#566159,#a9b6ad);--line:light-dark(#d5dbd4,#2c3a31);--green:light-dark(#2f6b45,#5fae7c);
---deep:light-dark(#1f4d31,#12301f);--tint:light-dark(#e8f1ea,#1b2c21);--terra:light-dark(#b4532a,#f08a5d);
---warn:light-dark(#fff3e3,#2f2216);--bad:light-dark(#b3261e,#ff8a80);--field:light-dark(#fbfcfa,#0f1913)}
+--bg:light-dark(#f5f7fb,#0d1322);--card:light-dark(#ffffff,#151d30);--ink:light-dark(#151c2c,#eef2fa);
+--mute:light-dark(#545e72,#a8b3c9);--line:light-dark(#d3d9e5,#2a3550);--green:light-dark(#1f56b3,#5b86da);
+--deep:light-dark(#163a7a,#10234a);--tint:light-dark(#e8eefb,#1a2540);--terra:light-dark(#b4532a,#f08a5d);
+--warn:light-dark(#fff3e3,#2f2216);--bad:light-dark(#b3261e,#ff8a80);--field:light-dark(#fbfcfe,#0f1628)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:18px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:96px}
 header{background:var(--deep);color:#fff;padding:28px max(5vw,16px) 30px}
 .hin{max-width:720px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
-.org{font-weight:700;color:#bfe3c8;margin:0 0 4px;font-size:17px}
+.org{font-weight:700;color:#c9d8f7;margin:0 0 4px;font-size:17px}
 h1{font-size:clamp(32px,7vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
-.hin p.lead{margin:10px 0 0;color:#e1efe4;max-width:34em;font-size:17px}
-.cactus{width:92px;height:104px}
+.hin p.lead{margin:10px 0 0;color:#e3eaf8;max-width:34em;font-size:17px}
+.flags{width:124px;height:96px}
+@media(max-width:420px){.flags{width:96px;height:75px}}
 .test{max-width:720px;margin:18px auto 0;padding:0 max(0px,0px)}
 .testbox{background:var(--warn);border:2px solid var(--terra);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .testbox p{margin:0;flex:1 1 300px}
@@ -92,7 +93,7 @@ td.p,th.p{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--deep);color:#fff;box-shadow:0 -2px 12px rgba(0,0,0,.18);padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px))}
 .bin{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.bin .lab{font-size:16px;color:#cfe6d5;line-height:1.1}
+.bin .lab{font-size:16px;color:#d3def5;line-height:1.1}
 .bin .tot{font-size:clamp(26px,6vw,32px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.1}
 .bar .btn{background:#fff;color:var(--deep);border-color:#fff;min-height:52px}
 footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(--mute);font-size:16px}
@@ -108,15 +109,20 @@ footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(-
       <h1>Villa Service Order</h1>
       <p class="lead">Choose what you need. Prices fill in as you go, and the total is worked out for you.</p>
     </div>
-    <svg class="cactus" viewBox="0 0 92 104" aria-hidden="true">
-      <ellipse cx="46" cy="100" rx="34" ry="4" fill="#000" opacity=".25"/>
-      <ellipse cx="46" cy="70" rx="22" ry="30" fill="#5fae7c"/>
-      <ellipse cx="40" cy="68" rx="14" ry="24" fill="#7cc495"/>
-      <ellipse cx="24" cy="34" rx="14" ry="20" transform="rotate(-24 24 34)" fill="#4f9a6b"/>
-      <ellipse cx="68" cy="30" rx="13" ry="19" transform="rotate(22 68 30)" fill="#5fae7c"/>
-      <ellipse cx="64" cy="27" rx="8" ry="13" transform="rotate(22 64 27)" fill="#7cc495"/>
-      <g fill="#f08a5d"><ellipse cx="16" cy="14" rx="5" ry="6"/><ellipse cx="29" cy="12" rx="5" ry="6"/><ellipse cx="62" cy="8" rx="5" ry="6"/><ellipse cx="76" cy="12" rx="5" ry="6"/></g>
-      <g fill="#e1efe4"><circle cx="40" cy="56" r="1.4"/><circle cx="52" cy="66" r="1.4"/><circle cx="38" cy="80" r="1.4"/><circle cx="54" cy="86" r="1.4"/><circle cx="24" cy="36" r="1.4"/><circle cx="68" cy="34" r="1.4"/></g>
+    <svg class="flags" viewBox="0 0 124 96" role="img" aria-label="Flags of Spain and Andalusia">
+      <g transform="translate(46 6)">
+        <rect x="2" y="2" width="72" height="48" rx="3" fill="#000" opacity=".25"/>
+        <rect width="72" height="48" rx="3" fill="#fff"/>
+        <rect width="72" height="16" rx="3" fill="#007a3d"/>
+        <rect y="32" width="72" height="16" rx="3" fill="#007a3d"/>
+        <rect y="13" width="72" height="3" fill="#007a3d"/><rect y="32" width="72" height="3" fill="#007a3d"/>
+      </g>
+      <g transform="translate(6 38)">
+        <rect x="2" y="2" width="72" height="48" rx="3" fill="#000" opacity=".3"/>
+        <rect width="72" height="48" rx="3" fill="#aa151b"/>
+        <rect y="12" width="72" height="24" fill="#f1bf00"/>
+        <rect width="72" height="48" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/>
+      </g>
     </svg>
   </div>
 </header>
@@ -235,7 +241,7 @@ footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(-
 <div class="bar" role="region" aria-label="Order total">
   <div class="bin">
     <div><div class="lab">Order total</div><div class="tot" id="total">€0.00</div></div>
-    <a class="btn" href="#send" id="tosend">Check and send</a>
+    <a class="btn" href="#send" id="tosend">Review order</a>
   </div>
 </div>
 
