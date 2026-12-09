@@ -242,7 +242,7 @@ footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(-
 </section>
 
 <section class="card">
-  <details><summary>Price list (euros)</summary><div class="scroll" id="plist"></div></details>
+  <details><summary>Price list 2027 (euros)</summary><div class="scroll" id="plist"></div></details>
 </section>
 </form>
 </main>
@@ -261,12 +261,12 @@ footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(-
 const TEST_MODE = true;
 const NICOSOL_EMAIL = ""; /* left empty while testing; real address goes here when live */
 const P = {
-  open:{S:38.40,F:52.60,B:76.80}, close:{S:61.20,F:92.50,B:119.50}, both:{S:80.40,F:118.80,B:157.90},
-  pack:{1:6.60,2:8.40}, food:{cava:4.20,food:23.20},
-  il:{2:18.50,3:23.45,4:29.75,5:32.10,6:37.10}, ic:{2:46.90,3:52.10,4:58.20,5:60.20,6:65.70},
-  lp:{1:11.30,2:22.05,3:31.35,4:42.90,5:51.15,6:59.20},
-  mat:5.06, beach:2.00, bath:1.46, tea:0.67, sheet_s:1.46, sheet_d:1.67, mattress:3.18, pillow:0.90,
-  duvet_s:2.65, duvet_d:2.87, deliv:11.15, coll:11.15
+  open:{S:43.20,F:59.20,B:86.35}, close:{S:68.85,F:104.05,B:134.45}, both:{S:90.45,F:133.65,B:177.63},
+  pack:{1:6.20,2:7.45}, food:{cava:4.75,food:26.10},
+  il:{2:30.05,3:44.30,4:58.55,5:72.60,6:87.05}, ic:{2:45.65,3:56.90,4:68.20,5:79.45,6:90.75},
+  lp:{1:16.20,2:28.90,3:42.60,4:56.30,5:70.00},
+  mat:5.75, beach:2.30, bath:1.80, tea:0.80, sheet_s:2.15, sheet_d:2.65, mattress:3.80, pillow:1.30,
+  duvet_s:3.25, duvet_d:4.15, deliv:12.55, coll:12.55
 };
 const TYPES = [["S","Studio"],["F","Frigiliana"],["B","2 bedroom"]];
 const VILLAS = ["Cerezas","Melon","Naranja","Fresas","Limon","Pina","Uvas","Kiwi","Lester"];
@@ -292,7 +292,7 @@ const ROWS = [
   {id:"food", s:"svc", t:"choice", label:"Food pack", opts:[["","None"],["cava","Welcome Cava"],["food","Food pack"]]},
   {id:"il", s:"svc", t:"choice", label:"Intermediate linen change", sub:"Without cleaning", opts:persons(2,6)},
   {id:"ic", s:"svc", t:"choice", label:"Intermediate clean", sub:"With linen change", opts:persons(2,6)},
-  {id:"lp", s:"lin", t:"choice", label:"Linen pack per visit", opts:persons(1,6)},
+  {id:"lp", s:"lin", t:"choice", label:"Linen pack per visit", opts:persons(1,5)},
   {id:"mat", s:"lin", t:"qty", label:"Bath mats"},
   {g:"lin", label:"Towels", sub:"Only if no linen pack is ordered"},
   {id:"beach", s:"lin", t:"qty", label:"Beach towels"},
