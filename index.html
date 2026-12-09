@@ -214,13 +214,19 @@ footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(-
 
 <section class="card" id="send">
   <h2><span class="n">8</span>Check and send</h2>
-  <p class="hint">Your email app opens with the whole order written out. Check it, then press Send in your email app. Nothing is sent until you do.</p>
+  <p class="hint">Your email opens with the whole order written out. Check it, then press Send in your email app. Nothing is sent until you do.</p>
   <label class="f" for="copy_to">Send a copy to <span class="req">*</span></label>
   <input type="email" id="copy_to" inputmode="email" placeholder="Your email address">
-  <p class="hint" style="margin-top:6px">Test version: the email will not be addressed to Nicosol, only copied to this address.</p>
+  <p class="hint" style="margin-top:6px">Test version: the email will not go to Nicosol, only to this address.</p>
   <div id="errs" class="note err" role="alert"></div>
   <div class="acts">
-    <a class="btn big" id="mail" href="#" target="_blank" rel="noopener">Open email to send</a>
+    <a class="btn big mailgo" id="mail" href="#">Open email app to send</a>
+  </div>
+  <p class="hint" style="margin:14px 0 0"><b>On a computer and nothing happens?</b> Many computers have no email app set up. If you use email in your web browser, use one of these instead:</p>
+  <div class="acts">
+    <a class="btn ghost mailgo" id="gmail" href="#" target="_blank" rel="noopener">Use Gmail</a>
+    <a class="btn ghost mailgo" id="olive" href="#" target="_blank" rel="noopener">Use Outlook or Hotmail</a>
+    <a class="btn ghost mailgo" id="o365" href="#" target="_blank" rel="noopener">Use Outlook for work (Microsoft 365)</a>
   </div>
   <div class="acts">
     <button type="button" class="btn ghost" id="copy">Copy order text</button>
@@ -228,7 +234,7 @@ footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(-
   </div>
   <p class="hint" id="copymsg" role="status" style="margin-top:10px"></p>
   <details style="margin-top:6px"><summary>See the email that will be sent</summary><pre id="preview"></pre></details>
-  <p class="hint" style="margin-top:12px">If your email app doesn't open, tap <b>Copy order text</b>, start a new email yourself and paste it in.</p>
+  <p class="hint" style="margin-top:12px">If none of these work, tap <b>Copy order text</b>, start a new email yourself and paste it in.</p>
 </section>
 
 <section class="card">
@@ -449,6 +455,14 @@ function mailHref() {
   p.push("subject=" + encodeURIComponent(subject()), "body=" + encodeURIComponent(emailText()));
   return "mailto:" + encodeURIComponent(to).replace("%40", "@") + "?" + p.join("&");
 }
+/* web email: while testing, the copy address goes in To (some web email links ignore CC) */
+function webParts() {
+  const copy = emailOk($("copy_to").value) ? $("copy_to").value.trim() : "";
+  return { to: TEST_MODE ? copy : NICOSOL_EMAIL, cc: TEST_MODE ? "" : copy, su: subject(), body: emailText() };
+}
+const q = o => Object.entries(o).filter(([, v]) => v).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
+function gmailHref() { const w = webParts(); return "https://mail.google.com/mail/?view=cm&fs=1&" + q({to:w.to, cc:w.cc, su:w.su, body:w.body}); }
+function outlookHref(base) { const w = webParts(); return base + "?" + q({to:w.to, cc:w.cc, subject:w.su, body:w.body}); }
 
 /* ---------- render ---------- */
 let showErrs = false;
@@ -470,14 +484,17 @@ function update() {
     else if (days < 14) dn = `Your arrival is in ${days} day${days === 1 ? "" : "s"}. Nicosol asks for orders 14 days ahead, so please also phone them to make sure.`; }
   if (a && d && d < a) dn = "The departure date is before the arrival date. Please check both dates.";
   $("datenote").textContent = dn;
-  const q = id => qty(ITEMS.find(r => r.id === id));
-  $("svcnote").textContent = q("both") && (q("open") || q("close")) ? "You've ticked closing and opening together and also opening or closing on its own. Please check you need both." : "";
-  const towels = q("beach") + q("bath") + q("tea"), other = ITEMS.some(r => !["deliv","coll"].includes(r.id) && line(r) > 0);
-  $("linnote").textContent = (q("lp") && towels ? "Towels are normally only ordered when there's no linen pack. " : "") +
-    ((q("deliv") || q("coll")) && other ? "Delivery and collection are normally only needed when no other service is ordered." : "");
+  const qq = id => qty(ITEMS.find(r => r.id === id));
+  $("svcnote").textContent = qq("both") && (qq("open") || qq("close")) ? "You've ticked closing and opening together and also opening or closing on its own. Please check you need both." : "";
+  const towels = qq("beach") + qq("bath") + qq("tea"), other = ITEMS.some(r => !["deliv","coll"].includes(r.id) && line(r) > 0);
+  $("linnote").textContent = (qq("lp") && towels ? "Towels are normally only ordered when there's no linen pack. " : "") +
+    ((qq("deliv") || qq("coll")) && other ? "Delivery and collection are normally only needed when no other service is ordered." : "");
   /* email */
   $("preview").textContent = `Subject: ${subject()}\n\n` + emailText().replace(/\r\n/g, "\n");
   $("mail").href = mailHref();
+  $("gmail").href = gmailHref();
+  $("olive").href = outlookHref("https://outlook.live.com/mail/0/deeplink/compose");
+  $("o365").href = outlookHref("https://outlook.office.com/mail/deeplink/compose");
   if (showErrs) renderErrs();
   save();
 }
@@ -499,11 +516,13 @@ form.addEventListener("click", e => {
   const g = e.target.closest("[data-go]");
   if (g) { e.preventDefault(); const el = $(g.dataset.go); el.scrollIntoView({block:"center"}); const f = el.querySelector ? (el.matches("input,select") ? el : el.querySelector("input,select")) : null; if (f) f.focus({preventScroll:true}); }
 });
-$("mail").addEventListener("click", e => {
+document.querySelectorAll(".mailgo").forEach(a => a.addEventListener("click", e => {
   showErrs = true; renderErrs();
   if (missing().length) { e.preventDefault(); $("errs").scrollIntoView({block:"center"}); return; }
-  $("copymsg").textContent = "Your email app should open now. Check the email, then press Send there. If it didn't open, tap Copy order text and paste it into a new email.";
-});
+  $("copymsg").textContent = a.id === "mail"
+    ? "Your email app should open now. Check the email, then press Send there. If nothing happened, try one of the web email buttons below, or Copy order text."
+    : "A new tab should open with the email written out. Sign in if asked, check it, then press Send.";
+}));
 $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(`${subject()}\n\n${emailText().replace(/\r\n/g, "\n")}`); $("copymsg").textContent = "Copied. Start a new email and paste it in."; }
   catch (e) { $("copymsg").textContent = "Couldn't copy automatically. Open \"See the email\" below and copy the text from there."; }
