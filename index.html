@@ -45,8 +45,9 @@ h2 .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--green)
 @media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
 label.f{display:block;font-weight:600;font-size:17px;margin-bottom:6px}
 .req{color:var(--terra)}
-input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],select{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:10px;padding:11px 12px;min-height:52px}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],select,textarea{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:10px;padding:11px 12px;min-height:52px}
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.chip input:focus-visible+span,.tick input:focus-visible+span{outline:3px solid var(--terra);outline-offset:2px}
+textarea{min-height:120px;resize:vertical;line-height:1.45}
 .bad-f{border-color:var(--bad)!important}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative}
@@ -151,11 +152,11 @@ footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(-
 
 <section class="card" id="s2">
   <h2><span class="n">2</span>Villa</h2>
-  <p class="hint">The villa type sets the opening and closing prices.</p>
+  <p class="hint">Choose your villa and its number and type fill in for you. The villa type sets the opening and closing prices.</p>
   <div class="grid">
     <div><label class="f" for="villa_name">Villa name <span class="req">*</span></label><select id="villa_name"></select></div>
     <div><label class="f" for="villa_no">Villa number <span class="req">*</span></label><select id="villa_no"></select></div>
-    <div class="full"><span class="f" style="display:block;font-weight:600;font-size:17px;margin-bottom:6px">Villa type <span class="req">*</span></span><div class="chips" id="villa_type" role="radiogroup" aria-label="Villa type"></div></div>
+    <div class="full"><span class="f" style="display:block;font-weight:600;font-size:17px;margin-bottom:6px">Villa type <span class="req">*</span></span><div class="chips" id="villa_type" role="radiogroup" aria-label="Villa type"></div><p class="hint" id="villanote" role="status" style="margin:8px 0 0"></p></div>
   </div>
 </section>
 
@@ -196,8 +197,11 @@ footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(-
 </section>
 
 <section class="card" id="s7">
-  <h2><span class="n">7</span>Payment and declaration</h2>
-  <span class="f" style="display:block;font-weight:600;font-size:17px;margin-bottom:6px">How will you pay? <span class="req">*</span></span>
+  <h2><span class="n">7</span>Comments, payment and declaration</h2>
+  <label class="f" for="comments">Comments or requests for Nicosol</label>
+  <p class="hint" style="margin:-2px 0 8px">Anything Patricia and the team should know, for example extra requests or access arrangements.</p>
+  <textarea id="comments" rows="4"></textarea>
+  <span class="f" style="display:block;font-weight:600;font-size:17px;margin:18px 0 6px">How will you pay? <span class="req">*</span></span>
   <div class="chips" id="pay" role="radiogroup" aria-label="Payment method"></div>
   <div class="decl" style="margin-top:18px">
     <ol>
@@ -266,6 +270,11 @@ const P = {
 };
 const TYPES = [["S","Studio"],["F","Frigiliana"],["B","2 bedroom"]];
 const VILLAS = ["Cerezas","Melon","Naranja","Fresas","Limon","Pina","Uvas","Kiwi","Lester"];
+/* Villa number and type for each villa name (type: S = Studio, F = Frigiliana, B = 2 bedroom).
+   Villas not listed here are filled in by hand. */
+const VILLA_INFO = {
+  Limon: ["F8", "F"]
+};
 const NUMS = ["F1","F2","F3","F4","F5","F6","F7","F8","57"];
 const PAY = ["On day of arrival","By bank transfer","By phone (credit card)"];
 /* ================================================ */
@@ -343,14 +352,14 @@ const form = $("f");
 const radio = n => { const c = form.querySelector(`input[name="${n}"]:checked`); return c ? c.value : ""; };
 function collect() {
   const d = {};
-  form.querySelectorAll("input[id],select[id]").forEach(e => { d[e.id] = e.type === "checkbox" ? e.checked : e.value; });
+  form.querySelectorAll("input[id],select[id],textarea[id]").forEach(e => { d[e.id] = e.type === "checkbox" ? e.checked : e.value; });
   form.querySelectorAll("input[type=radio]:checked").forEach(e => { d["r:" + e.name] = e.value; });
   d.copyEdited = copyEdited;
   return d;
 }
 function restore(d) {
   if (!d) return;
-  form.querySelectorAll("input[id],select[id]").forEach(e => {
+  form.querySelectorAll("input[id],select[id],textarea[id]").forEach(e => {
     if (!(e.id in d)) return;
     if (e.type === "checkbox") e.checked = !!d[e.id]; else e.value = d[e.id];
   });
@@ -441,6 +450,8 @@ function emailText() {
   });
   L.push("", `TOTAL: ${eur(total())}`);
   add("Payment", radio("pay"));
+  const cm = $("comments").value.trim();
+  if (cm) L.push("", "COMMENTS / REQUESTS", ...cm.split(/\r?\n/).map(x => "  " + x));
   L.push("", `Declaration: ${$("agree").checked ? "I confirm these details are correct and I agree to note 3 of the order form." : "NOT AGREED"}`);
   add("Signed", $("sig").value.trim());
   return L.join("\r\n");
@@ -508,6 +519,14 @@ function renderErrs() {
 
 /* ---------- events ---------- */
 form.addEventListener("input", e => { if (e.target.id === "copy_to") copyEdited = e.target.value.trim() !== ""; update(); });
+$("villa_name").addEventListener("change", () => {
+  const info = VILLA_INFO[$("villa_name").value];
+  if (info) {
+    $("villa_no").value = info[0];
+    const r = form.querySelector(`input[name="villa_type"][value="${info[1]}"]`); if (r) r.checked = true;
+    $("villanote").textContent = `Filled in for ${$("villa_name").value}: ${info[0]}, ${tn(info[1])}. Change them if they're not right.`;
+  } else $("villanote").textContent = "";
+});
 form.addEventListener("change", update);
 form.addEventListener("submit", e => e.preventDefault());
 form.addEventListener("click", e => {
