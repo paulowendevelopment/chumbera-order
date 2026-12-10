@@ -98,6 +98,8 @@ td.p,th.p{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bin .tot{font-size:clamp(26px,6vw,32px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.1}
 .bar .btn{background:#fff;color:var(--deep);border-color:#fff;min-height:52px}
 footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(--mute);font-size:16px}
+.mob{display:none}
+@media(pointer:coarse){.desk{display:none}.mob{display:block}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.chip span,.tick span{transition:background .15s,border-color .15s}}
 </style>
@@ -226,11 +228,14 @@ footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(-
   <div class="acts">
     <a class="btn big mailgo" id="mail" href="#">Open email app to send</a>
   </div>
+  <p class="hint mob" style="margin:14px 0 0"><b>On a phone or tablet:</b> tap the button above. If your phone asks which app to use, choose the one you normally use for email (for example Gmail or Mail). The email opens with the order already written. Check it, then press Send.</p>
+  <div class="desk">
   <p class="hint" style="margin:14px 0 0"><b>On a computer and nothing happens?</b> Many computers have no email app set up. If you use email in your web browser, use one of these instead:</p>
   <div class="acts">
     <a class="btn ghost mailgo" id="gmail" href="#" target="_blank" rel="noopener">Use Gmail</a>
     <a class="btn ghost mailgo" id="olive" href="#" target="_blank" rel="noopener">Use Outlook or Hotmail</a>
     <a class="btn ghost mailgo" id="o365" href="#" target="_blank" rel="noopener">Use Outlook for work (Microsoft 365)</a>
+  </div>
   </div>
   <div class="acts">
     <button type="button" class="btn ghost" id="copy">Copy order text</button>
