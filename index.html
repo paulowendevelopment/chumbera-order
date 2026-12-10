@@ -98,6 +98,9 @@ td.p,th.p{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bin .tot{font-size:clamp(26px,6vw,32px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.1}
 .bar .btn{background:#fff;color:var(--deep);border-color:#fff;min-height:52px}
 footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(--mute);font-size:16px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.note.ok{background:light-dark(#e6f4ea,#16301f);border:2px solid light-dark(#2e7d4f,#5fae7c)}
+.btn:disabled{opacity:.6;cursor:default}
 .mob{display:none}
 @media(pointer:coarse){.desk{display:none}.mob{display:block}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -147,7 +150,7 @@ footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(-
     <div><label class="f" for="owner_name">Owner name <span class="req">*</span></label><input type="text" id="owner_name" autocomplete="name"></div>
     <div><label class="f" for="owner_email">Owner email <span class="req">*</span></label><input type="email" id="owner_email" autocomplete="email" inputmode="email"></div>
     <div><label class="f" for="owner_phone">Phone</label><input type="tel" id="owner_phone" autocomplete="tel"></div>
-    <div><label class="f" for="owner_passport">Passport no.</label><input type="text" id="owner_passport"></div>
+    <div><label class="f" for="owner_passport">Passport no. <span class="req">*</span></label><input type="text" id="owner_passport" autocomplete="off"></div>
     <div class="full"><label class="f" for="submitted_by">Filled in by (only if not the owner)</label><input type="text" id="submitted_by"></div>
   </div>
 </section>
@@ -220,30 +223,23 @@ footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(-
 
 <section class="card" id="send">
   <h2><span class="n">8</span>Check and send</h2>
-  <p class="hint">Your email opens with the whole order written out. Check it, then press Send in your email app. Nothing is sent until you do.</p>
-  <label class="f" for="copy_to">Send a copy to <span class="req">*</span></label>
+  <p class="hint">Tap <b>Send order</b> and your order goes straight to Nicosol. A copy is emailed to you. No email app is needed.</p>
+  <label class="f" for="copy_to">Email your copy to <span class="req">*</span></label>
   <input type="email" id="copy_to" inputmode="email" placeholder="Your email address">
-  <p class="hint" style="margin-top:6px">Test version: the email will not go to Nicosol, only to this address.</p>
+  <p class="hint" style="margin-top:6px">Test version: the order will not go to Nicosol. Only you and the Chumbera Owners test inbox will get it.</p>
+  <input type="text" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
   <div id="errs" class="note err" role="alert"></div>
   <div class="acts">
-    <a class="btn big mailgo" id="mail" href="#">Open email app to send</a>
+    <button type="button" class="btn big" id="sendbtn">Send order</button>
   </div>
-  <p class="hint mob" style="margin:14px 0 0"><b>On a phone or tablet:</b> tap the button above. If your phone asks which app to use, choose the one you normally use for email (for example Gmail or Mail). The email opens with the order already written. Check it, then press Send.</p>
-  <div class="desk">
-  <p class="hint" style="margin:14px 0 0"><b>On a computer and nothing happens?</b> Many computers have no email app set up. If you use email in your web browser, use one of these instead:</p>
-  <div class="acts">
-    <a class="btn ghost mailgo" id="gmail" href="#" target="_blank" rel="noopener">Use Gmail</a>
-    <a class="btn ghost mailgo" id="olive" href="#" target="_blank" rel="noopener">Use Outlook or Hotmail</a>
-    <a class="btn ghost mailgo" id="o365" href="#" target="_blank" rel="noopener">Use Outlook for work (Microsoft 365)</a>
-  </div>
-  </div>
+  <div id="sent" class="note" role="status"></div>
   <div class="acts">
     <button type="button" class="btn ghost" id="copy">Copy order text</button>
     <button type="button" class="btn ghost" id="restart">Start again</button>
   </div>
   <p class="hint" id="copymsg" role="status" style="margin-top:10px"></p>
-  <details style="margin-top:6px"><summary>See the email that will be sent</summary><pre id="preview"></pre></details>
-  <p class="hint" style="margin-top:12px">If none of these work, tap <b>Copy order text</b>, start a new email yourself and paste it in.</p>
+  <details style="margin-top:6px"><summary>See the order before you send it</summary><pre id="preview"></pre></details>
+  <p class="hint" style="margin-top:12px">If sending doesn't work, tap <b>Copy order text</b>, paste it into a new email and send it yourself.</p>
 </section>
 
 <section class="card">
@@ -264,7 +260,8 @@ footer{max-width:720px;margin:10px auto 30px;padding:0 max(5vw,16px);color:var(-
 {
 /* ===== SETTINGS: update prices here (euros) ===== */
 const TEST_MODE = true;
-const NICOSOL_EMAIL = ""; /* left empty while testing; real address goes here when live */
+const NICOSOL_EMAIL = ""; /* not used by the form; Nicosol's address is set in the Google script */
+const SEND_URL = "https://script.google.com/macros/s/AKfycbyHgz6rjgCdtUqFM_pnF3ZlbkGJkSNHVyiu_eoibLQIM0G1zur38zoPzEsNG2vmmgzE/exec";
 const P = {
   open:{S:43.20,F:59.20,B:86.35}, close:{S:68.85,F:104.05,B:134.45}, both:{S:90.45,F:133.65,B:177.63},
   pack:{1:6.20,2:7.45}, food:{cava:4.75,food:26.10},
@@ -406,6 +403,7 @@ function missing() {
   const need = (ok, label, el) => { if (!ok) m.push([label, el]); };
   need($("owner_name").value.trim(), "Owner name", "owner_name");
   need(emailOk($("owner_email").value), "Owner email (a full email address)", "owner_email");
+  need($("owner_passport").value.trim(), "Owner passport number", "owner_passport");
   need($("villa_name").value, "Villa name", "villa_name");
   need($("villa_no").value, "Villa number", "villa_no");
   need(vtype(), "Villa type", "villa_type");
@@ -418,7 +416,7 @@ function missing() {
   need(radio("pay"), "How you will pay", "pay");
   need($("agree").checked, "Tick the declaration box", "agree");
   need($("sig").value.trim(), "Your full name as signature", "sig");
-  need(emailOk($("copy_to").value), "An email address to send a copy to", "copy_to");
+  need(emailOk($("copy_to").value), "An email address for your copy", "copy_to");
   const a = parseD($("arr_date").value), dd = parseD($("dep_date").value);
   if (a && dd && dd < a) m.push(["Departure date is before arrival date", "dep_date"]);
   return m;
@@ -426,13 +424,13 @@ function missing() {
 
 /* ---------- email ---------- */
 const chosen = id => { const r = ROWS.find(x => x.id === id), v = radio("c_" + id); return (r.opts.find(o => o[0] === v) || ["", ""])[1]; };
-function emailText() {
+function emailText(forSend) {
   const L = [];
   const add = (k, v) => { if (v) L.push(`${k}: ${v}`); };
   if (TEST_MODE) L.push("*** TEST ONLY – NOT A REAL ORDER ***", "");
   L.push("VILLA SERVICE ORDER – CHUMBERA", "");
   add("Owner", $("owner_name").value.trim()); add("Email", $("owner_email").value.trim());
-  add("Phone", $("owner_phone").value.trim()); add("Passport no.", $("owner_passport").value.trim());
+  add("Phone", $("owner_phone").value.trim()); add("Passport no.", forSend ? "{{PASSPORT}}" : $("owner_passport").value.trim());
   add("Filled in by", $("submitted_by").value.trim()); add("Date", todayStr());
   L.push("");
   add("Villa", [$("villa_name").value, $("villa_no").value].filter(Boolean).join(" ") + (vtype() ? ` (${tn(vtype())})` : ""));
@@ -464,22 +462,6 @@ function emailText() {
 function subject() {
   return `${TEST_MODE ? "TEST – " : ""}Villa service order – ${[$("villa_name").value, $("villa_no").value].filter(Boolean).join(" ")} – arrival ${fmtD($("arr_date").value)}`;
 }
-function mailHref() {
-  const to = TEST_MODE ? "" : NICOSOL_EMAIL;
-  const p = [];
-  if (emailOk($("copy_to").value)) p.push("cc=" + encodeURIComponent($("copy_to").value.trim()));
-  p.push("subject=" + encodeURIComponent(subject()), "body=" + encodeURIComponent(emailText()));
-  return "mailto:" + encodeURIComponent(to).replace("%40", "@") + "?" + p.join("&");
-}
-/* web email: while testing, the copy address goes in To (some web email links ignore CC) */
-function webParts() {
-  const copy = emailOk($("copy_to").value) ? $("copy_to").value.trim() : "";
-  return { to: TEST_MODE ? copy : NICOSOL_EMAIL, cc: TEST_MODE ? "" : copy, su: subject(), body: emailText() };
-}
-const q = o => Object.entries(o).filter(([, v]) => v).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
-function gmailHref() { const w = webParts(); return "https://mail.google.com/mail/?view=cm&fs=1&" + q({to:w.to, cc:w.cc, su:w.su, body:w.body}); }
-function outlookHref(base) { const w = webParts(); return base + "?" + q({to:w.to, cc:w.cc, subject:w.su, body:w.body}); }
-
 /* ---------- render ---------- */
 let showErrs = false;
 function update() {
@@ -507,10 +489,6 @@ function update() {
     ((qq("deliv") || qq("coll")) && other ? "Delivery and collection are normally only needed when no other service is ordered." : "");
   /* email */
   $("preview").textContent = `Subject: ${subject()}\n\n` + emailText().replace(/\r\n/g, "\n");
-  $("mail").href = mailHref();
-  $("gmail").href = gmailHref();
-  $("olive").href = outlookHref("https://outlook.live.com/mail/0/deeplink/compose");
-  $("o365").href = outlookHref("https://outlook.office.com/mail/deeplink/compose");
   if (showErrs) renderErrs();
   save();
 }
@@ -540,13 +518,34 @@ form.addEventListener("click", e => {
   const g = e.target.closest("[data-go]");
   if (g) { e.preventDefault(); const el = $(g.dataset.go); el.scrollIntoView({block:"center"}); const f = el.querySelector ? (el.matches("input,select") ? el : el.querySelector("input,select")) : null; if (f) f.focus({preventScroll:true}); }
 });
-document.querySelectorAll(".mailgo").forEach(a => a.addEventListener("click", e => {
+let sending = false;
+$("sendbtn").addEventListener("click", async () => {
+  if (sending) return;
   showErrs = true; renderErrs();
-  if (missing().length) { e.preventDefault(); $("errs").scrollIntoView({block:"center"}); return; }
-  $("copymsg").textContent = a.id === "mail"
-    ? "Your email app should open now. Check the email, then press Send there. If nothing happened, try one of the web email buttons below, or Copy order text."
-    : "A new tab should open with the email written out. Sign in if asked, check it, then press Send.";
-}));
+  if (missing().length) { $("errs").scrollIntoView({block:"center"}); return; }
+  const btn = $("sendbtn"), box = $("sent");
+  sending = true; btn.disabled = true; btn.textContent = "Sending…"; box.className = "note"; box.textContent = "";
+  const payload = {
+    website: $("website").value, copyTo: $("copy_to").value.trim(),
+    villa: [$("villa_name").value, $("villa_no").value].filter(Boolean).join(" "),
+    arrival: fmtD($("arr_date").value), passport: $("owner_passport").value.trim(), body: emailText(true)
+  };
+  try {
+    const res = await fetch(SEND_URL, { method: "POST", body: JSON.stringify(payload) });
+    const r = await res.json();
+    if (r.ok) {
+      box.className = "note ok";
+      box.textContent = `Sent. Your copy is on its way to ${payload.copyTo}. If it hasn't arrived in a few minutes, check your junk or spam folder. To send another order, tap Start again.`;
+      btn.textContent = "Sent ✓";
+      sending = false; box.scrollIntoView({block:"center"}); return;
+    }
+    box.className = "note err"; box.textContent = (r.error || "Sorry, the order could not be sent.") + " You can also tap Copy order text and email it yourself.";
+  } catch (e) {
+    box.className = "note err";
+    box.textContent = "We couldn't confirm your order was sent. Please check your email for your copy before trying again. If nothing arrives, tap Copy order text and email it yourself.";
+  }
+  sending = false; btn.disabled = false; btn.textContent = "Send order";
+});
 $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(`${subject()}\n\n${emailText().replace(/\r\n/g, "\n")}`); $("copymsg").textContent = "Copied. Start a new email and paste it in."; }
   catch (e) { $("copymsg").textContent = "Couldn't copy automatically. Open \"See the email\" below and copy the text from there."; }
@@ -556,6 +555,7 @@ $("restart").addEventListener("click", () => {
   if (!armed) { armed = true; $("restart").textContent = "Tap again to clear everything"; setTimeout(() => { armed = false; $("restart").textContent = "Start again"; }, 4000); return; }
   armed = false; $("restart").textContent = "Start again";
   form.reset(); copyEdited = false; showErrs = false; $("errs").innerHTML = ""; $("copymsg").textContent = "";
+  $("sent").className = "note"; $("sent").textContent = ""; $("sendbtn").disabled = false; $("sendbtn").textContent = "Send order";
   form.querySelectorAll(".bad-f").forEach(e => e.classList.remove("bad-f"));
   try { localStorage.removeItem(KEY); } catch (e) {}
   update(); window.scrollTo(0, 0);
@@ -565,7 +565,7 @@ $("example").addEventListener("click", () => {
   const a = new Date(t); a.setDate(a.getDate() + 60); const d = new Date(a); d.setDate(d.getDate() + 14);
   form.reset(); copyEdited = false;
   const set = (id, v) => { $(id).value = v; };
-  set("owner_name", "Example Owner"); set("owner_phone", "07700 900123"); set("villa_name", "Melon"); set("villa_no", "F2");
+  set("owner_name", "Example Owner"); set("owner_phone", "07700 900123"); set("owner_passport", "X1234567"); set("villa_name", "Melon"); set("villa_no", "F2");
   set("people", "3"); set("responsible", "Example Owner"); set("g1", "Example Owner"); set("g2", "Guest Two"); set("g3", "Guest Three");
   set("arr_date", iso(a)); set("arr_time", "16:00"); set("flight", "EZY2063"); set("flight_time", "13:25");
   set("dep_date", iso(d)); set("dep_time", "10:00"); set("q_mat", "2"); set("sig", "Example Owner");
