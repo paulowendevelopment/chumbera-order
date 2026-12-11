@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owners' area – Chumbera Hill Services</title>
+<meta name="description" content="The Chumbera Hill Four Owners Scheme timetable: which period each owner uses each year.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="index.html"><span class="mk">CHS</span><span><b>Chumbera Hill Services</b><small>For Chumbera Hill owners</small></span></a>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="services.html">Services</a><a href="news.html">News</a><a href="owners.html" aria-current=page>Owners' area</a><a class="cta" href="order/">Order form</a></nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="in">
+  <h1>Owners' area</h1>
+  <p class="lead">Check which period you have this year, and order services for your stay.</p>
+  <div class="btns"><a class="btn terra" href="order/">Open the order form</a></div>
+</div></div>
+<div class="in">
+<section>
+  <h2>Four Owners Scheme timetable</h2>
+  <p>Each villa is shared by owners A, B, C and D. Your period moves on one place each year and the pattern repeats every four years. Choose a year to see who has which period.</p>
+  <div class="years" role="group" aria-label="Year" id="years"></div>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Owner</th><th scope="col">Period</th><th scope="col">Dates in <span id="yr"></span></th></tr></thead>
+    <tbody id="rota"></tbody>
+  </table></div>
+  <p class="muted" style="margin-top:12px">From the Casa Melon timetable. If your villa's timetable says something different, go by your villa's timetable.</p>
+</section>
+<section>
+  <h2>Periods</h2>
+  <div class="grid">
+    <div class="card"><h3><span class="badge">A</span> Period A</h3><p>June · 1–15 July · 16–30 November · December (including New Year's Day)</p></div>
+    <div class="card"><h3><span class="badge">B</span> Period B</h3><p>April · May · 16–31 July · 1–15 November</p></div>
+    <div class="card"><h3><span class="badge">C</span> Period C</h3><p>January · 1–14 February · 1–15 August · October</p></div>
+    <div class="card"><h3><span class="badge">D</span> Period D</h3><p>15–28 February · March · 16–31 August · September</p></div>
+  </div>
+</section>
+</div>
+</main>
+
+<script>
+(function(){
+  var L=["A","B","C","D"];
+  var D={A:"June · 1–15 July · 16–30 November · December (including New Year's Day)",
+         B:"April · May · 16–31 July · 1–15 November",
+         C:"January · 1–14 February · 1–15 August · October",
+         D:"15–28 February · March · 16–31 August · September"};
+  var now=new Date().getFullYear(), yrs=[now, now+1, now+2], sel=now;
+  function show(y){
+    sel=y; document.getElementById("yr").textContent=y;
+    var s=((y-2018)%4+4)%4;
+    document.getElementById("rota").innerHTML=L.map(function(o,i){var p=L[(i+s)%4];
+      return '<tr><th scope="row" style="white-space:nowrap">Owner '+o+'</th><td><span class="badge">'+p+'</span></td><td>'+D[p]+'</td></tr>';}).join("");
+    [].forEach.call(document.querySelectorAll("#years button"),function(b){b.setAttribute("aria-pressed",String(+b.dataset.y===y));});
+  }
+  document.getElementById("years").innerHTML=yrs.map(function(y){return '<button type="button" data-y="'+y+'" aria-pressed="false">'+y+'</button>';}).join("");
+  document.getElementById("years").addEventListener("click",function(e){var b=e.target.closest("button");if(b)show(+b.dataset.y);});
+  show(sel);
+})();
+</script>
+
+<footer id="contact"><div class="in">
+  <div><h3>Chumbera Hill Services</h3><p>Run by the Chumbera owners, for the Chumbera owners. Villa services are provided by Nicosol.</p></div>
+  <div><h3>Owners</h3><p><a href="mailto:chumberaowners@gmail.com">chumberaowners@gmail.com</a></p></div>
+  <div><h3>Nicosol office</h3><p><a href="tel:+34952523889">+34 952 523 889</a> · <a href="tel:+34630989353">+34 630 989 353</a></p><p><a href="mailto:info@elcapistrano.es">info@elcapistrano.es</a></p><p>Centro Comercial, Local 6, Urb. El Capistrano Village, 29780 Nerja, Málaga</p></div>
+</div></footer>
+</body>
+</html>
